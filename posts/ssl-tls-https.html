@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSL/TLS và HTTPS trong Java - Tien Phat's blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1 class="logo"><a href="../index.html" style="text-decoration: none; color: inherit;">Tien Phat's
+                        blog</a></h1>
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link">Trang chủ</a></li>
+                    <li><a href="../about.html" class="nav-link">Về tôi</a></li>
+                    <li><a href="../contact.html" class="nav-link">Liên hệ</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle"><span class="theme-icon">🌙</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" style="padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 1rem;">SSL/TLS và HTTPS trong Java</h1>
+                <div style="display: flex; gap: 1.5rem; color: white; margin-bottom: 2rem;">
+                    <span>📅 5 Tháng 12, 2025</span><span>⏱️ 11 phút đọc</span>
+                </div>
+                <img src="https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=1200&h=600&fit=crop"
+                    alt="Network Security" style="width: 100%; border-radius: 12px; margin-bottom: 2rem;">
+            </div>
+        </div>
+    </section>
+
+    <section class="blog-posts" style="padding: 2rem 0 4rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="color: var(--text-secondary); line-height: 1.8; font-size: 1.1rem;">
+                    <p style="margin-bottom: 1.5rem;">
+                        Bảo mật kết nối mạng là vô cùng quan trọng trong ứng dụng production. Trong bài viết này, chúng
+                        ta sẽ tìm hiểu cách implement SSL/TLS và HTTPS trong Java để mã hóa và bảo vệ dữ liệu.
+                    </p>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        SSL/TLS là gì?</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        SSL (Secure Sockets Layer) và TLS (Transport Layer Security) là các giao thức mã hóa để bảo mật
+                        truyền tải dữ liệu qua mạng:
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Encryption:</strong> Mã hóa dữ liệu để chống nghe lén</li>
+                        <li><strong>Authentication:</strong> Xác thực danh tính server/client</li>
+                        <li><strong>Data Integrity:</strong> Đảm bảo dữ liệu không bị thay đổi</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Certificates và KeyStore</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        SSL/TLS sử dụng certificates để xác thực. Trong Java, certificates được lưu trong KeyStore:
+                    </p>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">Tạo Self-Signed
+                        Certificate</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code># Sử dụng keytool để tạo certificate
+keytool -genkeypair -alias myserver \
+    -keyalg RSA -keysize 2048 \
+    -validity 365 \
+    -keystore keystore.jks \
+    -storepass password123 \
+    -keypass password123 \
+    -dname "CN=localhost, OU=IT, O=MyCompany, L=HCM, ST=Vietnam, C=VN"</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">Export Certificate
+                    </h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code># Export certificate để share với clients
+keytool -exportcert -alias myserver \
+    -keystore keystore.jks \
+    -storepass password123 \
+    -file server.cer</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        HTTPS Server với SSLServerSocket</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Tạo HTTPS server sử dụng SSLServerSocket:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>public class HttpsServer {
+    public static void main(String[] args) throws Exception {
+        // Load KeyStore
+        KeyStore keyStore = KeyStore.getInstance("JKS");
+        FileInputStream keyStoreFile = new FileInputStream("keystore.jks");
+        keyStore.load(keyStoreFile, "password123".toCharArray());
+        
+        // Initialize KeyManagerFactory
+        KeyManagerFactory kmf = KeyManagerFactory.getInstance(
+            KeyManagerFactory.getDefaultAlgorithm());
+        kmf.init(keyStore, "password123".toCharArray());
+        
+        // Initialize SSLContext
+        SSLContext sslContext = SSLContext.getInstance("TLS");
+        sslContext.init(kmf.getKeyManagers(), null, null);
+        
+        // Create SSLServerSocket
+        SSLServerSocketFactory factory = sslContext.getServerSocketFactory();
+        SSLServerSocket serverSocket = (SSLServerSocket) 
+            factory.createServerSocket(8443);
+        
+        System.out.println("HTTPS Server started on port 8443");
+        
+        while (true) {
+            SSLSocket client = (SSLSocket) serverSocket.accept();
+            handleClient(client);
+        }
+    }
+    
+    private static void handleClient(SSLSocket socket) throws IOException {
+        BufferedReader in = new BufferedReader(
+            new InputStreamReader(socket.getInputStream()));
+        PrintWriter out = new PrintWriter(socket.getOutputStream());
+        
+        // Read request
+        String line = in.readLine();
+        System.out.println("Request: " + line);
+        
+        // Send response
+        out.println("HTTP/1.1 200 OK");
+        out.println("Content-Type: text/html");
+        out.println();
+        out.println("&lt;html&gt;&lt;body&gt;&lt;h1&gt;Secure Connection!&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;");
+        out.flush();
+        
+        socket.close();
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        HTTPS Client</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Kết nối đến HTTPS server:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>public class HttpsClient {
+    public static void main(String[] args) throws Exception {
+        // Load TrustStore (chứa server's certificate)
+        KeyStore trustStore = KeyStore.getInstance("JKS");
+        FileInputStream trustStoreFile = new FileInputStream("truststore.jks");
+        trustStore.load(trustStoreFile, "password123".toCharArray());
+        
+        // Initialize TrustManagerFactory
+        TrustManagerFactory tmf = TrustManagerFactory.getInstance(
+            TrustManagerFactory.getDefaultAlgorithm());
+        tmf.init(trustStore);
+        
+        // Initialize SSLContext
+        SSLContext sslContext = SSLContext.getInstance("TLS");
+        sslContext.init(null, tmf.getTrustManagers(), null);
+        
+        // Create SSLSocket
+        SSLSocketFactory factory = sslContext.getSocketFactory();
+        SSLSocket socket = (SSLSocket) factory.createSocket("localhost", 8443);
+        
+        // Send HTTP request
+        PrintWriter out = new PrintWriter(socket.getOutputStream());
+        out.println("GET / HTTP/1.1");
+        out.println("Host: localhost");
+        out.println();
+        out.flush();
+        
+        // Read response
+        BufferedReader in = new BufferedReader(
+            new InputStreamReader(socket.getInputStream()));
+        String line;
+        while ((line = in.readLine()) != null) {
+            System.out.println(line);
+        }
+        
+        socket.close();
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Mutual TLS (mTLS)</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Trong mTLS, cả client và server đều phải authenticate:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Server yêu cầu client certificate
+SSLServerSocket serverSocket = (SSLServerSocket) 
+    factory.createServerSocket(8443);
+
+// Bật client authentication
+serverSocket.setNeedClientAuth(true);
+
+// Client cũng cần KeyStore
+KeyStore clientKeyStore = KeyStore.getInstance("JKS");
+clientKeyStore.load(
+    new FileInputStream("client-keystore.jks"), 
+    "password".toCharArray()
+);
+
+KeyManagerFactory clientKmf = KeyManagerFactory.getInstance(
+    KeyManagerFactory.getDefaultAlgorithm());
+clientKmf.init(clientKeyStore, "password".toCharArray());
+
+SSLContext clientContext = SSLContext.getInstance("TLS");
+clientContext.init(
+    clientKmf.getKeyManagers(), 
+    tmf.getTrustManagers(), 
+    null
+);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        HttpsURLConnection</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Sử dụng HttpsURLConnection cho HTTP client đơn giản:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>public class SimpleHttpsClient {
+    public static void main(String[] args) throws Exception {
+        URL url = new URL("https://api.example.com/data");
+        HttpsURLConnection conn = (HttpsURLConnection) url.openConnection();
+        
+        // Optional: Set custom SSLContext
+        SSLContext sc = SSLContext.getInstance("TLS");
+        sc.init(null, null, new SecureRandom());
+        conn.setSSLSocketFactory(sc.getSocketFactory());
+        
+        // Optional: Skip hostname verification (DEV only!)
+        conn.setHostnameVerifier((hostname, session) -&gt; true);
+        
+        // Make request
+        conn.setRequestMethod("GET");
+        
+        // Read response
+        BufferedReader in = new BufferedReader(
+            new InputStreamReader(conn.getInputStream()));
+        String line;
+        StringBuilder response = new StringBuilder();
+        
+        while ((line = in.readLine()) != null) {
+            response.append(line);
+        }
+        in.close();
+        
+        System.out.println(response.toString());
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        TLS Cipher Suites</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Cấu hình cipher suites để tăng cường security:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Chỉ cho phép các cipher suites an toàn
+String[] enabledCiphers = {
+    "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+    "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+    "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384"
+};
+
+SSLSocket socket = (SSLSocket) factory.createSocket("localhost", 8443);
+socket.setEnabledCipherSuites(enabledCiphers);
+
+// Chỉ dùng TLS 1.2 và 1.3
+String[] protocols = {"TLSv1.2", "TLSv1.3"};
+socket.setEnabledProtocols(protocols);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Certificate Validation</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Custom certificate validation:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Custom TrustManager
+X509TrustManager customTrustManager = new X509TrustManager() {
+    @Override
+    public void checkClientTrusted(X509Certificate[] chain, String authType) 
+            throws CertificateException {
+        // Validate client certificate
+        if (chain == null || chain.length == 0) {
+            throw new CertificateException("Certificate chain is empty");
+        }
+        
+        // Check expiration
+        chain[0].checkValidity();
+        
+        // Additional checks...
+    }
+    
+    @Override
+    public void checkServerTrusted(X509Certificate[] chain, String authType) 
+            throws CertificateException {
+        // Validate server certificate
+        chain[0].checkValidity();
+    }
+    
+    @Override
+    public X509Certificate[] getAcceptedIssuers() {
+        return new X509Certificate[0];
+    }
+};
+
+SSLContext sslContext = SSLContext.getInstance("TLS");
+sslContext.init(null, new TrustManager[]{customTrustManager}, null);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Best Practices</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Use strong algorithms:</strong> RSA 2048-bit minimum, prefer ECDSA</li>
+                        <li><strong>TLS version:</strong> Chỉ dùng TLS 1.2+ (disable SSL, TLS 1.0, 1.1)</li>
+                        <li><strong>Certificate management:</strong> Rotate certificates định kỳ</li>
+                        <li><strong>Production certificates:</strong> Sử dụng CA-signed certificates (Let's Encrypt,
+                            DigiCert)</li>
+                        <li><strong>Hostname verification:</strong> Luôn enable trong production</li>
+                        <li><strong>Secure storage:</strong> Protect keystore passwords</li>
+                        <li><strong>Certificate pinning:</strong> Pin certificates cho mobile/critical apps</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Kết luận</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        SSL/TLS là essential cho bất kỳ ứng dụng production nào. Java cung cấp APIs mạnh mẽ để implement
+                        HTTPS một cách dễ dàng. Luôn nhớ sử dụng certificates hợp lệ, cấu hình cipher suites an toàn, và
+                        follow security best practices.
+                    </p>
+                </div>
+
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                    <a href="../index.html"
+                        style="color: var(--primary-color); text-decoration: none; font-weight: 600;">← Quay lại trang
+                        chủ</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">Tien Phat's blog</h3>
+                    <p class="footer-text">Chia sẻ những câu chuyện và kinh nghiệm cuộc sống</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Liên kết</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Trang chủ</a></li>
+                        <li><a href="../about.html">Về tôi</a></li>
+                        <li><a href="../contact.html">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Những cách liên hệ khác</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Email:
+                        dtphat414@gmail.com</p>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Discord: ayrkira
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Tien Phat's blog.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+</body>
+
+</html>

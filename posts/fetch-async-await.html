@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fetch API và Async/Await trong JavaScript - Tien Phat's blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1 class="logo"><a href="../index.html" style="text-decoration: none; color: inherit;">Tien Phat's
+                        blog</a></h1>
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link">Trang chủ</a></li>
+                    <li><a href="../about.html" class="nav-link">Về tôi</a></li>
+                    <li><a href="../contact.html" class="nav-link">Liên hệ</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle"><span class="theme-icon">🌙</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" style="padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 1rem;">Fetch API và Async/Await trong
+                    JavaScript</h1>
+                <div style="display: flex; gap: 1.5rem; color: white; margin-bottom: 2rem;">
+                    <span>📅 8 Tháng 12, 2025</span><span>⏱️ 9 phút đọc</span>
+                </div>
+                <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=1200&h=600&fit=crop"
+                    alt="Async Programming" style="width: 100%; border-radius: 12px; margin-bottom: 2rem;">
+            </div>
+        </div>
+    </section>
+
+    <section class="blog-posts" style="padding: 2rem 0 4rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="color: var(--text-secondary); line-height: 1.8; font-size: 1.1rem;">
+                    <p style="margin-bottom: 1.5rem;">
+                        Lập trình bất đồng bộ là kỹ năng quan trọng trong JavaScript. Trong bài viết này, chúng ta sẽ
+                        tìm hiểu cách sử dụng Fetch API kết hợp với async/await để giao tiếp với REST API một cách hiệu
+                        quả.
+                    </p>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Promises - Nền tảng của Async</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Promise là object đại diện cho kết quả của một async operation. Promise có 3 states:
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Pending:</strong> Đang chờ xử lý</li>
+                        <li><strong>Fulfilled:</strong> Hoàn thành thành công</li>
+                        <li><strong>Rejected:</strong> Thất bại với lỗi</li>
+                    </ul>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Tạo Promise
+const promise = new Promise((resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+        const success = Math.random() &gt; 0.5;
+        if (success) {
+            resolve('Success!');
+        } else {
+            reject('Error occurred');
+        }
+    }, 1000);
+});
+
+// Sử dụng với .then() và .catch()
+promise
+    .then(result =&gt; console.log(result))
+    .catch(error =&gt; console.error(error));</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Fetch API Basics</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Fetch API cung cấp interface đơn giản để thực hiện HTTP requests:
+                    </p>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">GET Request</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Basic GET request
+fetch('https://api.example.com/users')
+    .then(response =&gt; {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data =&gt; {
+        console.log(data);
+    })
+    .catch(error =&gt; {
+        console.error('Error:', error);
+    });</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">POST Request</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// POST request với JSON body
+fetch('https://api.example.com/users', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+        name: 'John Doe',
+        email: 'john@example.com'
+    })
+})
+.then(response =&gt; response.json())
+.then(data =&gt; console.log('Created:', data))
+.catch(error =&gt; console.error('Error:', error));</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Async/Await - Syntax Đẹp Hơn</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Async/await là syntactic sugar cho Promises, giúp code dễ đọc hơn:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// GET với async/await
+async function getUsers() {
+    try {
+        const response = await fetch('https://api.example.com/users');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log(data);
+        return data;
+    } catch (error) {
+        console.error('Error fetching users:', error);
+    }
+}</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">POST với
+                        Async/Await</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>async function createUser(userData) {
+    try {
+        const response = await fetch('https://api.example.com/users', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(userData)
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to create user');
+        }
+        
+        const newUser = await response.json();
+        return newUser;
+    } catch (error) {
+        console.error('Error:', error);
+        throw error;
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Xử lý Multiple Requests</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Khi cần gọi nhiều APIs đồng thời:
+                    </p>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">Promise.all - Chờ
+                        tất cả</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>async function getAllData() {
+    try {
+        const [users, posts, comments] = await Promise.all([
+            fetch('https://api.example.com/users').then(r =&gt; r.json()),
+            fetch('https://api.example.com/posts').then(r =&gt; r.json()),
+            fetch('https://api.example.com/comments').then(r =&gt; r.json())
+        ]);
+        
+        return { users, posts, comments };
+    } catch (error) {
+        console.error('Error fetching data:', error);
+    }
+}</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">Promise.race - Lấy
+                        kết quả nhanh nhất</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>async function getFastestResponse() {
+    const sources = [
+        fetch('https://api1.example.com/data'),
+        fetch('https://api2.example.com/data'),
+        fetch('https://api3.example.com/data')
+    ];
+    
+    const response = await Promise.race(sources);
+    return await response.json();
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Error Handling</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Xử lý lỗi đúng cách là rất quan trọng:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>async function fetchWithErrorHandling(url) {
+    try {
+        const response = await fetch(url);
+        
+        // Kiểm tra HTTP status
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Request failed');
+        }
+        
+        const data = await response.json();
+        return { success: true, data };
+        
+    } catch (error) {
+        // Network error hoặc parsing error
+        if (error.name === 'TypeError') {
+            return { 
+                success: false, 
+                error: 'Network error or invalid URL' 
+            };
+        }
+        
+        return { success: false, error: error.message };
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Retry Logic</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Implement retry cho các requests thất bại:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>async function fetchWithRetry(url, options = {}, retries = 3) {
+    for (let i = 0; i &lt; retries; i++) {
+        try {
+            const response = await fetch(url, options);
+            
+            if (response.ok) {
+                return await response.json();
+            }
+            
+            // Nếu là lỗi server (5xx), retry
+            if (response.status &gt;= 500) {
+                if (i === retries - 1) throw new Error('Server error');
+                await new Promise(resolve =&gt; 
+                    setTimeout(resolve, 1000 * (i + 1)));
+                continue;
+            }
+            
+            // Lỗi client (4xx), không retry
+            throw new Error(`HTTP ${response.status}`);
+            
+        } catch (error) {
+            if (i === retries - 1) throw error;
+            await new Promise(resolve =&gt; 
+                setTimeout(resolve, 1000 * (i + 1)));
+        }
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Timeout Handling</h2>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>async function fetchWithTimeout(url, timeout = 5000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() =&gt; controller.abort(), timeout);
+    
+    try {
+        const response = await fetch(url, {
+            signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        return await response.json();
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            throw new Error('Request timeout');
+        }
+        throw error;
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Best Practices</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li>Luôn check <code>response.ok</code> trước khi parse JSON</li>
+                        <li>Sử dụng try/catch với async/await</li>
+                        <li>Set timeout cho requests để tránh chờ vô hạn</li>
+                        <li>Implement retry logic cho network errors</li>
+                        <li>Handle cả network errors và HTTP errors</li>
+                        <li>Cancel requests không cần thiết với AbortController</li>
+                        <li>Sử dụng Promise.all cho parallel requests</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Kết luận</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Fetch API kết hợp với async/await tạo nên cách thức mạnh mẽ và dễ đọc để xử lý HTTP requests
+                        trong JavaScript. Việc nắm vững các concepts này sẽ giúp bạn xây dựng ứng dụng web modern một
+                        cách hiệu quả.
+                    </p>
+                </div>
+
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                    <a href="../index.html"
+                        style="color: var(--primary-color); text-decoration: none; font-weight: 600;">← Quay lại trang
+                        chủ</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">Tien Phat's blog</h3>
+                    <p class="footer-text">Chia sẻ những câu chuyện và kinh nghiệm cuộc sống</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Liên kết</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Trang chủ</a></li>
+                        <li><a href="../about.html">Về tôi</a></li>
+                        <li><a href="../contact.html">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Những cách liên hệ khác</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Email:
+                        dtphat414@gmail.com</p>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Discord: ayrkira
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Tien Phat's blog.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+</body>
+
+</html>

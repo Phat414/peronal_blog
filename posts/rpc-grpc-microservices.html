@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPC và gRPC trong Microservices - Tien Phat's blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1 class="logo"><a href="../index.html" style="text-decoration: none; color: inherit;">Tien Phat's
+                        blog</a></h1>
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link">Trang chủ</a></li>
+                    <li><a href="../about.html" class="nav-link">Về tôi</a></li>
+                    <li><a href="../contact.html" class="nav-link">Liên hệ</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle"><span class="theme-icon">🌙</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" style="padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 1rem;">RPC và gRPC trong Microservices
+                </h1>
+                <div style="display: flex; gap: 1.5rem; color: white; margin-bottom: 2rem;">
+                    <span>📅 25 Tháng 11, 2025</span><span>⏱️ 15 phút đọc</span>
+                </div>
+                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&h=600&fit=crop"
+                    alt="Microservices" style="width: 100%; border-radius: 12px; margin-bottom: 2rem;">
+            </div>
+        </div>
+    </section>
+
+    <section class="blog-posts" style="padding: 2rem 0 4rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="color: var(--text-secondary); line-height: 1.8; font-size: 1.1rem;">
+                    <p style="margin-bottom: 1.5rem;">
+                        Trong kiến trúc microservices, communication giữa các services là critical. gRPC là framework
+                        hiện đại, hiệu quả cho inter-service communication. Bài viết này hướng dẫn chi tiết về RPC và
+                        cách implement gRPC.
+                    </p>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        RPC vs REST</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        So sánh hai approaches phổ biến:
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>RPC (Remote Procedure Call):</strong> Gọi function trên remote server như local</li>
+                        <li><strong>REST:</strong> Resource-based, sử dụng HTTP methods</li>
+                        <li><strong>Performance:</strong> gRPC nhanh hơn nhờ HTTP/2 và Protobuf</li>
+                        <li><strong>Typing:</strong> gRPC có strong typing, REST thường dùng JSON</li>
+                        <li><strong>Streaming:</strong> gRPC hỗ trợ bi-directional streaming</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Protocol Buffers</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        gRPC sử dụng Protocol Buffers (protobuf) để serialize data:
+                    </p>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">Định nghĩa .proto
+                        file</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>syntax = "proto3";
+
+package user;
+
+// User service definition
+service UserService {
+    rpc GetUser (GetUserRequest) returns (User);
+    rpc CreateUser (CreateUserRequest) returns (User);
+    rpc ListUsers (ListUsersRequest) returns (stream User);
+    rpc UpdateUserStream (stream UpdateUserRequest) returns (User);
+}
+
+// Messages
+message User {
+    int32 id = 1;
+    string name = 2;
+    string email = 3;
+    int64 created_at = 4;
+}
+
+message GetUserRequest {
+    int32 id = 1;
+}
+
+message CreateUserRequest {
+    string name = 1;
+    string email = 2;
+}
+
+message ListUsersRequest {
+    int32 page = 1;
+    int32 page_size = 2;
+}
+
+message UpdateUserRequest {
+    int32 id = 1;
+    string name = 2;
+    string email = 3;
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        gRPC Server (Node.js)</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Implement gRPC server:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>const grpc = require('@grpc/grpc-js');
+const protoLoader = require('@grpc/proto-loader');
+
+// Load proto file
+const packageDefinition = protoLoader.loadSync('user.proto', {
+    keepCase: true,
+    longs: String,
+    enums: String,
+    defaults: true,
+    oneofs: true
+});
+
+const userProto = grpc.loadPackageDefinition(packageDefinition).user;
+
+// In-memory database
+const users = new Map();
+let nextId = 1;
+
+// Implement service methods
+const userService = {
+    getUser: (call, callback) =&gt; {
+        const userId = call.request.id;
+        const user = users.get(userId);
+        
+        if (user) {
+            callback(null, user);
+        } else {
+            callback({
+                code: grpc.status.NOT_FOUND,
+                message: 'User not found'
+            });
+        }
+    },
+    
+    createUser: (call, callback) =&gt; {
+        const user = {
+            id: nextId++,
+            name: call.request.name,
+            email: call.request.email,
+            created_at: Date.now()
+        };
+        
+        users.set(user.id, user);
+        callback(null, user);
+    },
+    
+    listUsers: (call) =&gt; {
+        const page = call.request.page || 1;
+        const pageSize = call.request.page_size || 10;
+        
+        // Stream users
+        users.forEach(user =&gt; {
+            call.write(user);
+        });
+        
+        call.end();
+    },
+    
+    updateUserStream: (call, callback) =&gt; {
+        let lastUser = null;
+        
+        call.on('data', (request) =&gt; {
+            const user = users.get(request.id);
+            if (user) {
+                user.name = request.name || user.name;
+                user.email = request.email || user.email;
+                lastUser = user;
+            }
+        });
+        
+        call.on('end', () =&gt; {
+            if (lastUser) {
+                callback(null, lastUser);
+            } else {
+                callback({
+                    code: grpc.status.NOT_FOUND,
+                    message: 'No user updated'
+                });
+            }
+        });
+    }
+};
+
+// Start server
+const server = new grpc.Server();
+server.addService(userProto.UserService.service, userService);
+
+server.bindAsync(
+    '0.0.0.0:50051',
+    grpc.ServerCredentials.createInsecure(),
+    (err, port) =&gt; {
+        if (err) {
+            console.error(err);
+            return;
+        }
+        console.log(`gRPC server running on port ${port}`);
+        server.start();
+    }
+);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        gRPC Client</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Kết nối và sử dụng gRPC service:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>const grpc = require('@grpc/grpc-js');
+const protoLoader = require('@grpc/proto-loader');
+
+const packageDefinition = protoLoader.loadSync('user.proto');
+const userProto = grpc.loadPackageDefinition(packageDefinition).user;
+
+// Create client
+const client = new userProto.UserService(
+    'localhost:50051',
+    grpc.credentials.createInsecure()
+);
+
+// Unary call - GetUser
+client.getUser({ id: 1 }, (err, response) =&gt; {
+    if (err) {
+        console.error(err);
+    } else {
+        console.log('User:', response);
+    }
+});
+
+// Unary call - CreateUser
+client.createUser({
+    name: 'John Doe',
+    email: 'john@example.com'
+}, (err, response) =&gt; {
+    if (err) {
+        console.error(err);
+    } else {
+        console.log('Created user:', response);
+    }
+});
+
+// Server streaming - ListUsers
+const call = client.listUsers({ page: 1, page_size: 10 });
+
+call.on('data', (user) =&gt; {
+    console.log('Received user:', user);
+});
+
+call.on('end', () =&gt; {
+    console.log('Stream ended');
+});
+
+call.on('error', (err) =&gt; {
+    console.error('Stream error:', err);
+});
+
+// Client streaming - UpdateUserStream
+const updateStream = client.updateUserStream((err, response) =&gt; {
+    if (err) {
+        console.error(err);
+    } else {
+        console.log('Final user:', response);
+    }
+});
+
+updateStream.write({ id: 1, name: 'Updated Name' });
+updateStream.write({ id: 1, email: 'new@example.com' });
+updateStream.end();</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        gRPC với Java Spring Boot</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Implement gRPC trong Spring Boot:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// build.gradle dependencies
+implementation 'net.devh:grpc-spring-boot-starter:2.14.0'
+
+// Service implementation
+@GrpcService
+public class UserServiceImpl extends UserServiceGrpc.UserServiceImplBase {
+    
+    @Override
+    public void getUser(GetUserRequest request, 
+                       StreamObserver&lt;User&gt; responseObserver) {
+        User user = User.newBuilder()
+            .setId(request.getId())
+            .setName("John Doe")
+            .setEmail("john@example.com")
+            .setCreatedAt(System.currentTimeMillis())
+            .build();
+        
+        responseObserver.onNext(user);
+        responseObserver.onCompleted();
+    }
+    
+    @Override
+    public void createUser(CreateUserRequest request,
+                          StreamObserver&lt;User&gt; responseObserver) {
+        User user = User.newBuilder()
+            .setId(generateId())
+            .setName(request.getName())
+            .setEmail(request.getEmail())
+            .setCreatedAt(System.currentTimeMillis())
+            .build();
+        
+        // Save to database
+        userRepository.save(user);
+        
+        responseObserver.onNext(user);
+        responseObserver.onCompleted();
+    }
+    
+    @Override
+    public void listUsers(ListUsersRequest request,
+                         StreamObserver&lt;User&gt; responseObserver) {
+        List&lt;User&gt; users = userRepository.findAll();
+        
+        for (User user : users) {
+            responseObserver.onNext(user);
+        }
+        
+        responseObserver.onCompleted();
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Error Handling</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Xử lý lỗi với status codes:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Server-side error
+client.getUser({ id: 999 }, (err, response) =&gt; {
+    if (err) {
+        console.log('Status code:', err.code);
+        console.log('Message:', err.message);
+        console.log('Details:', err.details);
+        
+        switch (err.code) {
+            case grpc.status.NOT_FOUND:
+                console.log('User not found');
+                break;
+            case grpc.status.INVALID_ARGUMENT:
+                console.log('Invalid request');
+                break;
+            case grpc.status.INTERNAL:
+                console.log('Server error');
+                break;
+        }
+    }
+});
+
+// Server implementation with error
+getUser: (call, callback) =&gt; {
+    const user = users.get(call.request.id);
+    
+    if (!user) {
+        return callback({
+            code: grpc.status.NOT_FOUND,
+            message: `User ${call.request.id} not found`,
+            details: 'Check user ID'
+        });
+    }
+    
+    callback(null, user);
+};</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Metadata và Authentication</h2>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Client - Send metadata
+const metadata = new grpc.Metadata();
+metadata.add('authorization', 'Bearer token123');
+metadata.add('x-request-id', 'req-123');
+
+client.getUser({ id: 1 }, metadata, (err, response) =&gt; {
+    // ...
+});
+
+// Server - Read metadata
+getUser: (call, callback) =&gt; {
+    const metadata = call.metadata;
+    const auth = metadata.get('authorization')[0];
+    
+    if (!auth || !validateToken(auth)) {
+        return callback({
+            code: grpc.status.UNAUTHENTICATED,
+            message: 'Invalid token'
+        });
+    }
+    
+    // Process request
+    callback(null, user);
+};</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Interceptors</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Middleware cho logging, auth, metrics:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Logging interceptor
+function loggingInterceptor(options, nextCall) {
+    return new grpc.InterceptingCall(nextCall(options), {
+        start: (metadata, listener, next) =&gt; {
+            console.log('Call started:', options.method_definition.path);
+            next(metadata, listener);
+        },
+        sendMessage: (message, next) =&gt; {
+            console.log('Sending:', message);
+            next(message);
+        },
+        receiveMessage: (message, next) =&gt; {
+            console.log('Received:', message);
+            next(message);
+        }
+    });
+}
+
+// Apply interceptor
+const client = new userProto.UserService(
+    'localhost:50051',
+    grpc.credentials.createInsecure(),
+    { interceptors: [loggingInterceptor] }
+);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Load Balancing</h2>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Client-side load balancing
+const client = new userProto.UserService(
+    'dns:///user-service:50051',
+    grpc.credentials.createInsecure(),
+    {
+        'grpc.lb_policy_name': 'round_robin',
+        'grpc.service_config': JSON.stringify({
+            loadBalancingConfig: [{
+                round_robin: {}
+            }]
+        })
+    }
+);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Best Practices</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Define clear contracts:</strong> Document .proto files kỹ</li>
+                        <li><strong>Versioning:</strong> Version services để maintain backward compatibility</li>
+                        <li><strong>Deadline/Timeout:</strong> Set timeouts cho mọi calls</li>
+                        <li><strong>Error handling:</strong> Sử dụng appropriate status codes</li>
+                        <li><strong>Monitoring:</strong> Log metrics, latency, errors</li>
+                        <li><strong>Security:</strong> Sử dụng TLS/SSL cho production</li>
+                        <li><strong>Connection pooling:</strong> Reuse connections</li>
+                        <li><strong>Health checks:</strong> Implement health check endpoints</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        gRPC vs REST - Khi nào dùng?</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        <strong>Dùng gRPC khi:</strong>
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li>Inter-service communication trong microservices</li>
+                        <li>Cần performance cao và low latency</li>
+                        <li>Streaming data (real-time)</li>
+                        <li>Strong typing và code generation</li>
+                    </ul>
+
+                    <p style="margin-bottom: 1.5rem;">
+                        <strong>Dùng REST khi:</strong>
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li>Public APIs cho external clients</li>
+                        <li>Browser-based applications</li>
+                        <li>Cần human-readable format (JSON)</li>
+                        <li>Tooling và ecosystem mature hơn</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Kết luận</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        gRPC là công nghệ mạnh mẽ cho microservices communication. Với HTTP/2, Protocol Buffers, và
+                        built-in streaming support, gRPC cung cấp performance vượt trội so với REST. Tuy nhiên, hãy cân
+                        nhắc kỹ use case của bạn để chọn giải pháp phù hợp nhất.
+                    </p>
+                </div>
+
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                    <a href="../index.html"
+                        style="color: var(--primary-color); text-decoration: none; font-weight: 600;">← Quay lại trang
+                        chủ</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">Tien Phat's blog</h3>
+                    <p class="footer-text">Chia sẻ những câu chuyện và kinh nghiệm cuộc sống</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Liên kết</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Trang chủ</a></li>
+                        <li><a href="../about.html">Về tôi</a></li>
+                        <li><a href="../contact.html">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Những cách liên hệ khác</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Email:
+                        dtphat414@gmail.com</p>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Discord: ayrkira
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Tien Phat's blog.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+</body>
+
+</html>

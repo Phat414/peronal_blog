@@ -1,0 +1,279 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Blog cá nhân của tôi - Chia sẻ những suy nghĩ, kinh nghiệm và câu chuyện cuộc sống">
+    <title>Tien Phat's blog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1 class="logo">Tien Phat's blog</h1>
+                <ul class="nav-menu">
+                    <li><a href="#" class="nav-link active">Trang chủ</a></li>
+                    <li><a href="about.html" class="nav-link">Về tôi</a></li>
+                    <li><a href="contact.html" class="nav-link">Liên hệ</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-wrapper">
+                <div class="hero-content">
+                    <h2 class="hero-title">Chào mừng bạn đến với blog của mình</h2>
+                    <p class="hero-subtitle">Nơi mình chia sẻ những suy nghĩ, trải nghiệm và câu chuyện cuộc sống</p>
+                </div>
+                <div class="hero-image">
+                    <img src="images/avatar.png" alt="Đào Tiến Phát"
+                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                </div>
+            </div>
+        </div>
+        <div class="hero-gradient"></div>
+    </section>
+
+    <!-- Blog Posts -->
+    <section class="blog-posts">
+        <div class="container">
+            <div class="posts-grid">
+                <!-- Post 1 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&h=500&fit=crop"
+                            alt="Network Programming">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">Socket Programming với Java</h3>
+                        <p class="post-excerpt">Tìm hiểu cách sử dụng Socket API trong Java để xây dựng ứng dụng
+                            client-server. Từ TCP socket đến UDP socket...</p>
+                        <div class="post-meta">
+                            <span class="post-date">20 Tháng 12, 2025</span>
+                            <span class="post-read-time">8 phút đọc</span>
+                        </div>
+                        <a href="posts/socket-programming-java.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 2 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?w=800&h=500&fit=crop"
+                            alt="HTTP Server">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">Xây dựng HTTP Server đơn giản bằng Java</h3>
+                        <p class="post-excerpt">Hướng dẫn chi tiết cách tạo một HTTP server từ đầu sử dụng Java Socket
+                            API, xử lý request và response...</p>
+                        <div class="post-meta">
+                            <span class="post-date">18 Tháng 12, 2025</span>
+                            <span class="post-read-time">10 phút đọc</span>
+                        </div>
+                        <a href="posts/http-server-java.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 3 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=500&fit=crop"
+                            alt="WebSocket">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">WebSocket API trong JavaScript</h3>
+                        <p class="post-excerpt">Khám phá WebSocket để tạo kết nối real-time giữa client và server. Ví dụ
+                            thực tế về chat application...</p>
+                        <div class="post-meta">
+                            <span class="post-date">15 Tháng 12, 2025</span>
+                            <span class="post-read-time">7 phút đọc</span>
+                        </div>
+                        <a href="posts/websocket-javascript.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 4 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1551033406-611cf9a28f67?w=800&h=500&fit=crop"
+                            alt="RESTful API">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">Thiết kế RESTful API với Java Spring Boot</h3>
+                        <p class="post-excerpt">Best practices khi xây dựng RESTful API. Từ HTTP methods, status codes
+                            đến authentication và error handling...</p>
+                        <div class="post-meta">
+                            <span class="post-date">12 Tháng 12, 2025</span>
+                            <span class="post-read-time">12 phút đọc</span>
+                        </div>
+                        <a href="posts/restful-api-spring.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 5 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&h=500&fit=crop"
+                            alt="Async Programming">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">Fetch API và Async/Await trong JavaScript</h3>
+                        <p class="post-excerpt">Làm chủ lập trình bất đồng bộ với Fetch API, Promises và async/await để
+                            giao tiếp với REST API hiệu quả...</p>
+                        <div class="post-meta">
+                            <span class="post-date">8 Tháng 12, 2025</span>
+                            <span class="post-read-time">9 phút đọc</span>
+                        </div>
+                        <a href="posts/fetch-async-await.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 6 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=800&h=500&fit=crop"
+                            alt="Network Security">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">SSL/TLS và HTTPS trong Java</h3>
+                        <p class="post-excerpt">Tìm hiểu cách implement SSL/TLS cho ứng dụng Java. Bảo mật kết nối mạng
+                            với certificates và encryption...</p>
+                        <div class="post-meta">
+                            <span class="post-date">5 Tháng 12, 2025</span>
+                            <span class="post-read-time">11 phút đọc</span>
+                        </div>
+                        <a href="posts/ssl-tls-https.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 7 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&h=500&fit=crop"
+                            alt="Node.js Server">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">Xây dựng TCP Server với Node.js</h3>
+                        <p class="post-excerpt">Sử dụng Net module trong Node.js để tạo TCP server. Handle multiple
+                            clients, streaming data và error handling...</p>
+                        <div class="post-meta">
+                            <span class="post-date">1 Tháng 12, 2025</span>
+                            <span class="post-read-time">10 phút đọc</span>
+                        </div>
+                        <a href="posts/tcp-server-nodejs.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 8 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=800&h=500&fit=crop"
+                            alt="Protocol Design">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">Thiết kế Custom Network Protocol</h3>
+                        <p class="post-excerpt">Cách thiết kế protocol riêng cho ứng dụng của bạn. Message format,
+                            serialization và protocol versioning...</p>
+                        <div class="post-meta">
+                            <span class="post-date">28 Tháng 11, 2025</span>
+                            <span class="post-read-time">13 phút đọc</span>
+                        </div>
+                        <a href="posts/custom-network-protocol.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+
+                <!-- Post 9 -->
+                <article class="post-card">
+                    <div class="post-image">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=500&fit=crop"
+                            alt="Distributed Systems">
+
+                    </div>
+                    <div class="post-content">
+                        <h3 class="post-title">RPC và gRPC trong Microservices</h3>
+                        <p class="post-excerpt">Tìm hiểu Remote Procedure Call và gRPC framework. Implement
+                            service-to-service communication trong kiến trúc microservices...</p>
+                        <div class="post-meta">
+                            <span class="post-date">25 Tháng 11, 2025</span>
+                            <span class="post-read-time">15 phút đọc</span>
+                        </div>
+                        <a href="posts/rpc-grpc-microservices.html" class="read-more">Đọc tiếp →</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter">
+        <div class="container">
+            <div class="newsletter-content">
+                <h2 class="newsletter-title">Đăng ký nhận bài viết mới</h2>
+                <p class="newsletter-text">Nhận thông báo qua email mỗi khi có bài viết mới</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Email của bạn" class="newsletter-input" required>
+                    <button type="submit" class="newsletter-button">Đăng ký</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">Tien Phat's blog</h3>
+                    <p class="footer-text">Chia sẻ những câu chuyện và kinh nghiệm cuộc sống</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Liên kết</h4>
+                    <ul class="footer-links">
+                        <li><a href="about.html">Về tôi</a></li>
+                        <li><a href="contact.html">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Những cách liên hệ khác</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">
+                        - Email: dtphat414@gmail.com
+                    </p>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">
+                        - Discord: ayrkira
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Tien Phat's blog.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

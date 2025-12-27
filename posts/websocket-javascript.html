@@ -1,0 +1,314 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket API trong JavaScript - Tien Phat's blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1 class="logo"><a href="../index.html" style="text-decoration: none; color: inherit;">Tien Phat's
+                        blog</a></h1>
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link">Trang chủ</a></li>
+                    <li><a href="../about.html" class="nav-link">Về tôi</a></li>
+                    <li><a href="../contact.html" class="nav-link">Liên hệ</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle"><span class="theme-icon">🌙</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" style="padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 1rem;">WebSocket API trong JavaScript
+                </h1>
+                <div style="display: flex; gap: 1.5rem; color: white; margin-bottom: 2rem;">
+                    <span>📅 15 Tháng 12, 2025</span><span>⏱️ 7 phút đọc</span>
+                </div>
+                <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&h=600&fit=crop"
+                    alt="WebSocket" style="width: 100%; border-radius: 12px; margin-bottom: 2rem;">
+            </div>
+        </div>
+    </section>
+
+    <section class="blog-posts" style="padding: 2rem 0 4rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="color: var(--text-secondary); line-height: 1.8; font-size: 1.1rem;">
+                    <p style="margin-bottom: 1.5rem;">
+                        WebSocket cho phép tạo kết nối real-time hai chiều giữa client và server, rất phù hợp cho các
+                        ứng dụng chat, gaming, stock trading, và live updates.
+                    </p>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        WebSocket vs HTTP</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Khác với HTTP request-response truyền thống, WebSocket:
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Full-duplex:</strong> Cả client và server đều có thể gửi dữ liệu bất cứ lúc nào</li>
+                        <li><strong>Persistent connection:</strong> Kết nối được duy trì liên tục, không cần tạo lại mỗi
+                            lần</li>
+                        <li><strong>Low latency:</strong> Thời gian phản hồi nhanh hơn nhiều so với HTTP polling</li>
+                        <li><strong>Efficient:</strong> Tiết kiệm băng thông vì không cần gửi headers mỗi lần</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Tạo WebSocket Connection</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Để kết nối đến WebSocket server, sử dụng constructor WebSocket:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Kết nối đến WebSocket server
+const socket = new WebSocket('ws://localhost:8080');
+
+// Hoặc với WSS (WebSocket Secure)
+const secureSocket = new WebSocket('wss://example.com/socket');</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        WebSocket Events</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        WebSocket có 4 events chính để xử lý các trạng thái khác nhau:
+                    </p>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">1. onopen - Kết
+                        nối thành công</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>socket.onopen = (event) =&gt; {
+    console.log('WebSocket connection established');
+    console.log('Ready state:', socket.readyState); // 1 = OPEN
+    
+    // Gửi message ngay khi kết nối
+    socket.send('Hello Server!');
+};</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">2. onmessage -
+                        Nhận dữ liệu</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>socket.onmessage = (event) =&gt; {
+    console.log('Message from server:', event.data);
+    
+    // Parse JSON nếu server gửi JSON
+    try {
+        const data = JSON.parse(event.data);
+        console.log('Parsed data:', data);
+    } catch (e) {
+        console.log('Plain text:', event.data);
+    }
+};</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">3. onerror - Xử lý
+                        lỗi</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>socket.onerror = (error) =&gt; {
+    console.error('WebSocket error:', error);
+};</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">4. onclose - Kết
+                        nối đóng</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>socket.onclose = (event) =&gt; {
+    console.log('Connection closed');
+    console.log('Code:', event.code);
+    console.log('Reason:', event.reason);
+    console.log('Was clean:', event.wasClean);
+};</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Gửi và Nhận Dữ Liệu</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        WebSocket hỗ trợ gửi nhiều loại dữ liệu khác nhau:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// Gửi string
+socket.send('Hello World');
+
+// Gửi JSON object
+const message = {
+    type: 'chat',
+    user: 'John',
+    text: 'Hello everyone!'
+};
+socket.send(JSON.stringify(message));
+
+// Gửi ArrayBuffer
+const buffer = new ArrayBuffer(8);
+socket.send(buffer);
+
+// Gửi Blob
+const blob = new Blob(['Hello'], { type: 'text/plain' });
+socket.send(blob);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Ví dụ: Chat Application</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Đây là ví dụ hoàn chỉnh về ứng dụng chat đơn giản:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>class ChatClient {
+    constructor(url) {
+        this.socket = new WebSocket(url);
+        this.setupEventHandlers();
+    }
+    
+    setupEventHandlers() {
+        this.socket.onopen = () =&gt; {
+            console.log('Connected to chat server');
+            this.updateStatus('Online');
+        };
+        
+        this.socket.onmessage = (event) =&gt; {
+            const message = JSON.parse(event.data);
+            this.displayMessage(message);
+        };
+        
+        this.socket.onerror = (error) =&gt; {
+            console.error('Chat error:', error);
+            this.updateStatus('Error');
+        };
+        
+        this.socket.onclose = () =&gt; {
+            console.log('Disconnected from chat');
+            this.updateStatus('Offline');
+            this.reconnect();
+        };
+    }
+    
+    sendMessage(text) {
+        if (this.socket.readyState === WebSocket.OPEN) {
+            const message = {
+                type: 'message',
+                text: text,
+                timestamp: Date.now()
+            };
+            this.socket.send(JSON.stringify(message));
+        }
+    }
+    
+    displayMessage(message) {
+        const chatBox = document.getElementById('chat-box');
+        const messageElement = document.createElement('div');
+        messageElement.textContent = message.text;
+        chatBox.appendChild(messageElement);
+    }
+    
+    updateStatus(status) {
+        document.getElementById('status').textContent = status;
+    }
+    
+    reconnect() {
+        setTimeout(() =&gt; {
+            console.log('Attempting to reconnect...');
+            this.socket = new WebSocket(this.socket.url);
+            this.setupEventHandlers();
+        }, 3000);
+    }
+    
+    disconnect() {
+        this.socket.close();
+    }
+}
+
+// Sử dụng
+const chat = new ChatClient('ws://localhost:8080');
+
+// Gửi message
+document.getElementById('send-btn').onclick = () =&gt; {
+    const input = document.getElementById('message-input');
+    chat.sendMessage(input.value);
+    input.value = '';
+};</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Connection States</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        WebSocket có 4 trạng thái (readyState):
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>// 0 - CONNECTING: Đang kết nối
+console.log(socket.readyState === WebSocket.CONNECTING);
+
+// 1 - OPEN: Kết nối thành công
+console.log(socket.readyState === WebSocket.OPEN);
+
+// 2 - CLOSING: Đang đóng kết nối
+console.log(socket.readyState === WebSocket.CLOSING);
+
+// 3 - CLOSED: Kết nối đã đóng
+console.log(socket.readyState === WebSocket.CLOSED);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Best Practices</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Reconnection logic:</strong> Tự động reconnect khi mất kết nối</li>
+                        <li><strong>Heartbeat/Ping:</strong> Gửi ping định kỳ để giữ kết nối sống</li>
+                        <li><strong>Message validation:</strong> Luôn validate data từ server</li>
+                        <li><strong>Error handling:</strong> Xử lý lỗi và thông báo cho user</li>
+                        <li><strong>Security:</strong> Sử dụng WSS (secure WebSocket) cho production</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Kết luận</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        WebSocket API là công cụ mạnh mẽ để xây dựng ứng dụng real-time. Với khả năng two-way
+                        communication và low latency, WebSocket phù hợp cho chat apps, live notifications, collaborative
+                        tools, và multiplayer games.
+                    </p>
+                </div>
+
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                    <a href="../index.html"
+                        style="color: var(--primary-color); text-decoration: none; font-weight: 600;">← Quay lại trang
+                        chủ</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">Tien Phat's blog</h3>
+                    <p class="footer-text">Chia sẻ những câu chuyện và kinh nghiệm cuộc sống</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Liên kết</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Trang chủ</a></li>
+                        <li><a href="../about.html">Về tôi</a></li>
+                        <li><a href="../contact.html">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Những cách liên hệ khác</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Email:
+                        dtphat414@gmail.com</p>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Discord: ayrkira
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Tien Phat's blog.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+</body>
+
+</html>

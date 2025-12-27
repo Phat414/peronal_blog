@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiết kế Custom Network Protocol - Tien Phat's blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1 class="logo"><a href="../index.html" style="text-decoration: none; color: inherit;">Tien Phat's
+                        blog</a></h1>
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link">Trang chủ</a></li>
+                    <li><a href="../about.html" class="nav-link">Về tôi</a></li>
+                    <li><a href="../contact.html" class="nav-link">Liên hệ</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle"><span class="theme-icon">🌙</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" style="padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 1rem;">Thiết kế Custom Network Protocol
+                </h1>
+                <div style="display: flex; gap: 1.5rem; color: white; margin-bottom: 2rem;">
+                    <span>📅 28 Tháng 11, 2025</span><span>⏱️ 13 phút đọc</span>
+                </div>
+                <img src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=1200&h=600&fit=crop"
+                    alt="Network Protocol" style="width: 100%; border-radius: 12px; margin-bottom: 2rem;">
+            </div>
+        </div>
+    </section>
+
+    <section class="blog-posts" style="padding: 2rem 0 4rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="color: var(--text-secondary); line-height: 1.8; font-size: 1.1rem;">
+                    <p style="margin-bottom: 1.5rem;">
+                        Khi xây dựng distributed systems hoặc specialized applications, đôi khi bạn cần thiết kế
+                        protocol riêng thay vì dùng HTTP/REST. Bài viết này hướng dẫn cách thiết kế một network protocol
+                        hiệu quả và maintainable.
+                    </p>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Tại sao cần Custom Protocol?</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Custom protocol phù hợp khi:
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Performance critical:</strong> HTTP overhead quá lớn</li>
+                        <li><strong>Real-time:</strong> Cần latency thấp (gaming, trading)</li>
+                        <li><strong>Binary data:</strong> Truyền tải binary efficiently</li>
+                        <li><strong>Specific requirements:</strong> Features mà HTTP không hỗ trợ</li>
+                        <li><strong>IoT/Embedded:</strong> Devices có resource hạn chế</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Protocol Design Principles</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Simplicity:</strong> Đơn giản, dễ implement</li>
+                        <li><strong>Efficiency:</strong> Minimize bandwidth và processing</li>
+                        <li><strong>Extensibility:</strong> Dễ dàng thêm features mới</li>
+                        <li><strong>Backward compatibility:</strong> Version cũ vẫn hoạt động</li>
+                        <li><strong>Error handling:</strong> Xử lý lỗi rõ ràng</li>
+                        <li><strong>Security:</strong> Có thể mã hóa và authenticate</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Message Format Design</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Một message format cơ bản thường có:
+                    </p>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">Header + Body
+                        Structure</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>+------------------+
+|     Header       |  (Fixed size)
+|   - Magic Number |  4 bytes
+|   - Version      |  1 byte
+|   - Message Type |  1 byte
+|   - Message ID   |  4 bytes
+|   - Length       |  4 bytes
+|   - Checksum     |  4 bytes
++------------------+
+|      Body        |  (Variable size)
+|   - Payload      |  Length bytes
++------------------+</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">Implementation
+                        Example</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>class Message {
+    constructor(type, payload) {
+        this.magicNumber = 0xDEADBEEF;
+        this.version = 1;
+        this.type = type;
+        this.messageId = this.generateId();
+        this.payload = payload;
+        this.length = payload.length;
+        this.checksum = this.calculateChecksum();
+    }
+    
+    generateId() {
+        return Math.floor(Math.random() * 0xFFFFFFFF);
+    }
+    
+    calculateChecksum() {
+        // Simple checksum (use CRC32 in production)
+        let sum = 0;
+        for (let i = 0; i &lt; this.payload.length; i++) {
+            sum = (sum + this.payload[i]) & 0xFFFFFFFF;
+        }
+        return sum;
+    }
+    
+    serialize() {
+        const buffer = Buffer.allocUnsafe(18 + this.length);
+        let offset = 0;
+        
+        // Header
+        buffer.writeUInt32BE(this.magicNumber, offset); offset += 4;
+        buffer.writeUInt8(this.version, offset); offset += 1;
+        buffer.writeUInt8(this.type, offset); offset += 1;
+        buffer.writeUInt32BE(this.messageId, offset); offset += 4;
+        buffer.writeUInt32BE(this.length, offset); offset += 4;
+        buffer.writeUInt32BE(this.checksum, offset); offset += 4;
+        
+        // Body
+        this.payload.copy(buffer, offset);
+        
+        return buffer;
+    }
+    
+    static deserialize(buffer) {
+        let offset = 0;
+        
+        const magicNumber = buffer.readUInt32BE(offset); offset += 4;
+        if (magicNumber !== 0xDEADBEEF) {
+            throw new Error('Invalid magic number');
+        }
+        
+        const version = buffer.readUInt8(offset); offset += 1;
+        const type = buffer.readUInt8(offset); offset += 1;
+        const messageId = buffer.readUInt32BE(offset); offset += 4;
+        const length = buffer.readUInt32BE(offset); offset += 4;
+        const checksum = buffer.readUInt32BE(offset); offset += 4;
+        
+        const payload = buffer.slice(offset, offset + length);
+        
+        const message = new Message(type, payload);
+        message.messageId = messageId;
+        
+        // Verify checksum
+        if (message.checksum !== checksum) {
+            throw new Error('Checksum mismatch');
+        }
+        
+        return message;
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Message Types</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Định nghĩa các message types cho protocol:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>const MessageType = {
+    // Control messages
+    HANDSHAKE: 0x01,
+    HANDSHAKE_ACK: 0x02,
+    PING: 0x03,
+    PONG: 0x04,
+    DISCONNECT: 0x05,
+    
+    // Data messages
+    DATA: 0x10,
+    DATA_ACK: 0x11,
+    
+    // Error messages
+    ERROR: 0xF0,
+    ERROR_ACK: 0xF1
+};
+
+// Usage
+const handshake = new Message(
+    MessageType.HANDSHAKE,
+    Buffer.from('CLIENT_ID_12345')
+);
+
+const data = new Message(
+    MessageType.DATA,
+    Buffer.from(JSON.stringify({ action: 'update', value: 123 }))
+);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Request-Response Pattern</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Implement request-response với message IDs:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>class ProtocolClient {
+    constructor(socket) {
+        this.socket = socket;
+        this.pendingRequests = new Map();
+        this.setupListeners();
+    }
+    
+    setupListeners() {
+        let buffer = Buffer.alloc(0);
+        
+        this.socket.on('data', (data) =&gt; {
+            buffer = Buffer.concat([buffer, data]);
+            
+            while (buffer.length &gt;= 18) {
+                const length = buffer.readUInt32BE(10);
+                const totalLength = 18 + length;
+                
+                if (buffer.length &gt;= totalLength) {
+                    const messageBuffer = buffer.slice(0, totalLength);
+                    buffer = buffer.slice(totalLength);
+                    
+                    const message = Message.deserialize(messageBuffer);
+                    this.handleMessage(message);
+                } else {
+                    break;
+                }
+            }
+        });
+    }
+    
+    handleMessage(message) {
+        // Check if this is a response to pending request
+        const resolver = this.pendingRequests.get(message.messageId);
+        if (resolver) {
+            resolver(message);
+            this.pendingRequests.delete(message.messageId);
+        }
+    }
+    
+    async sendRequest(type, payload, timeout = 5000) {
+        const message = new Message(type, payload);
+        
+        return new Promise((resolve, reject) =&gt; {
+            // Store resolver
+            this.pendingRequests.set(message.messageId, resolve);
+            
+            // Send message
+            this.socket.write(message.serialize());
+            
+            // Timeout
+            setTimeout(() =&gt; {
+                if (this.pendingRequests.has(message.messageId)) {
+                    this.pendingRequests.delete(message.messageId);
+                    reject(new Error('Request timeout'));
+                }
+            }, timeout);
+        });
+    }
+}
+
+// Usage
+const client = new ProtocolClient(socket);
+const response = await client.sendRequest(
+    MessageType.DATA,
+    Buffer.from('Hello Server')
+);</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Versioning Strategy</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Hỗ trợ multiple versions:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>class VersionedProtocol {
+    constructor() {
+        this.handlers = new Map();
+        this.registerHandlers();
+    }
+    
+    registerHandlers() {
+        // Version 1 handlers
+        this.handlers.set(1, {
+            serialize: this.serializeV1.bind(this),
+            deserialize: this.deserializeV1.bind(this)
+        });
+        
+        // Version 2 handlers (with extensions)
+        this.handlers.set(2, {
+            serialize: this.serializeV2.bind(this),
+            deserialize: this.deserializeV2.bind(this)
+        });
+    }
+    
+    serializeV1(message) {
+        // V1 basic format
+        return message.serialize();
+    }
+    
+    serializeV2(message) {
+        // V2 with additional fields
+        const v1Buffer = this.serializeV1(message);
+        const extensions = Buffer.from(JSON.stringify({
+            timestamp: Date.now(),
+            priority: message.priority || 0
+        }));
+        
+        return Buffer.concat([v1Buffer, extensions]);
+    }
+    
+    deserialize(buffer) {
+        const version = buffer.readUInt8(4);
+        const handler = this.handlers.get(version);
+        
+        if (!handler) {
+            throw new Error(`Unsupported version: ${version}`);
+        }
+        
+        return handler.deserialize(buffer);
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Compression</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Thêm compression để giảm bandwidth:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>const zlib = require('zlib');
+
+class CompressedMessage extends Message {
+    constructor(type, payload, compress = true) {
+        super(type, payload);
+        this.compressed = compress;
+    }
+    
+    serialize() {
+        let payload = this.payload;
+        
+        if (this.compressed && payload.length &gt; 100) {
+            payload = zlib.gzipSync(payload);
+        }
+        
+        const buffer = Buffer.allocUnsafe(19 + payload.length);
+        let offset = 0;
+        
+        // Header with compression flag
+        buffer.writeUInt32BE(this.magicNumber, offset); offset += 4;
+        buffer.writeUInt8(this.version, offset); offset += 1;
+        buffer.writeUInt8(this.type, offset); offset += 1;
+        buffer.writeUInt8(this.compressed ? 1 : 0, offset); offset += 1;
+        buffer.writeUInt32BE(this.messageId, offset); offset += 4;
+        buffer.writeUInt32BE(payload.length, offset); offset += 4;
+        buffer.writeUInt32BE(this.checksum, offset); offset += 4;
+        
+        payload.copy(buffer, offset);
+        
+        return buffer;
+    }
+    
+    static deserialize(buffer) {
+        let offset = 4 + 1 + 1;
+        const compressed = buffer.readUInt8(offset); offset += 1;
+        offset += 4 + 4 + 4; // Skip to payload
+        
+        const length = buffer.readUInt32BE(10);
+        let payload = buffer.slice(offset, offset + length);
+        
+        if (compressed) {
+            payload = zlib.gunzipSync(payload);
+        }
+        
+        // ... rest of deserialization
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Flow Control</h2>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>class FlowControl {
+    constructor(windowSize = 1000000) { // 1MB window
+        this.windowSize = windowSize;
+        this.bytesInFlight = 0;
+    }
+    
+    async send(socket, message) {
+        const buffer = message.serialize();
+        
+        // Wait if window is full
+        while (this.bytesInFlight + buffer.length &gt; this.windowSize) {
+            await new Promise(resolve =&gt; 
+                setTimeout(resolve, 10));
+        }
+        
+        this.bytesInFlight += buffer.length;
+        socket.write(buffer);
+    }
+    
+    onAck(bytes) {
+        this.bytesInFlight -= bytes;
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Security Considerations</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Authentication:</strong> Handshake với credentials/tokens</li>
+                        <li><strong>Encryption:</strong> Sử dụng TLS hoặc encrypt payload</li>
+                        <li><strong>Message validation:</strong> Check magic number, checksum</li>
+                        <li><strong>Rate limiting:</strong> Prevent flooding attacks</li>
+                        <li><strong>Input sanitization:</strong> Validate payload data</li>
+                        <li><strong>Max message size:</strong> Prevent memory exhaustion</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Best Practices</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li>Document protocol specification rõ ràng</li>
+                        <li>Version protocol từ đầu</li>
+                        <li>Implement proper error handling</li>
+                        <li>Test với nhiều scenarios (packet loss, corruption)</li>
+                        <li>Monitor performance metrics</li>
+                        <li>Provide client libraries cho multiple languages</li>
+                        <li>Use standardized serialization (Protobuf, MessagePack)</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Kết luận</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Thiết kế custom protocol đòi hỏi cân nhắc kỹ về performance, maintainability, và extensibility.
+                        Mặc dù HTTP/REST phù hợp cho hầu hết use cases, nhưng custom protocol có thể mang lại hiệu suất
+                        vượt trội cho specialized applications. Hãy luôn document đầy đủ và test kỹ protocol của bạn.
+                    </p>
+                </div>
+
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                    <a href="../index.html"
+                        style="color: var(--primary-color); text-decoration: none; font-weight: 600;">← Quay lại trang
+                        chủ</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">Tien Phat's blog</h3>
+                    <p class="footer-text">Chia sẻ những câu chuyện và kinh nghiệm cuộc sống</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Liên kết</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Trang chủ</a></li>
+                        <li><a href="../about.html">Về tôi</a></li>
+                        <li><a href="../contact.html">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Những cách liên hệ khác</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Email:
+                        dtphat414@gmail.com</p>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Discord: ayrkira
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Tien Phat's blog.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+</body>
+
+</html>

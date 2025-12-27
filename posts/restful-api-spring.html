@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiết kế RESTful API với Java Spring Boot - Tien Phat's blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1 class="logo"><a href="../index.html" style="text-decoration: none; color: inherit;">Tien Phat's
+                        blog</a></h1>
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link">Trang chủ</a></li>
+                    <li><a href="../about.html" class="nav-link">Về tôi</a></li>
+                    <li><a href="../contact.html" class="nav-link">Liên hệ</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle"><span class="theme-icon">🌙</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" style="padding: 4rem 0 2rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 1rem;">Thiết kế RESTful API với Java
+                    Spring Boot</h1>
+                <div style="display: flex; gap: 1.5rem; color: white; margin-bottom: 2rem;">
+                    <span>📅 12 Tháng 12, 2025</span><span>⏱️ 12 phút đọc</span>
+                </div>
+                <img src="https://images.unsplash.com/photo-1551033406-611cf9a28f67?w=1200&h=600&fit=crop"
+                    alt="RESTful API" style="width: 100%; border-radius: 12px; margin-bottom: 2rem;">
+            </div>
+        </div>
+    </section>
+
+    <section class="blog-posts" style="padding: 2rem 0 4rem;">
+        <div class="container">
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div style="color: var(--text-secondary); line-height: 1.8; font-size: 1.1rem;">
+                    <p style="margin-bottom: 1.5rem;">
+                        REST (Representational State Transfer) là architectural style phổ biến nhất để thiết kế Web
+                        APIs. Trong bài viết này, chúng ta sẽ tìm hiểu cách xây dựng RESTful API với Spring Boot.
+                    </p>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        REST Principles</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        RESTful API tuân theo các nguyên tắc sau:
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>Stateless:</strong> Mỗi request độc lập, không lưu state trên server</li>
+                        <li><strong>Client-Server:</strong> Tách biệt client và server logic</li>
+                        <li><strong>Uniform Interface:</strong> Sử dụng HTTP methods chuẩn</li>
+                        <li><strong>Resource-based:</strong> URL đại diện cho resources, không phải actions</li>
+                        <li><strong>JSON/XML:</strong> Data format chuẩn hóa</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Setup Spring Boot Project</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Tạo project với dependencies cần thiết:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Entity và Model</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Định nghĩa entity để map với database:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>@Entity
+@Table(name = "users")
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(nullable = false)
+    private String name;
+    
+    @Column(unique = true, nullable = false)
+    private String email;
+    
+    private String phone;
+    
+    // Getters and Setters
+    // Constructors
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Repository Layer</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Sử dụng JPA Repository để thao tác với database:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>@Repository
+public interface UserRepository extends JpaRepository&lt;User, Long&gt; {
+    Optional&lt;User&gt; findByEmail(String email);
+    List&lt;User&gt; findByNameContaining(String name);
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        REST Controller</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Tạo controller để handle HTTP requests:
+                    </p>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">GET - Lấy dữ liệu
+                    </h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>@RestController
+@RequestMapping("/api/users")
+public class UserController {
+    
+    @Autowired
+    private UserRepository userRepository;
+    
+    // GET all users
+    @GetMapping
+    public ResponseEntity&lt;List&lt;User&gt;&gt; getAllUsers() {
+        List&lt;User&gt; users = userRepository.findAll();
+        return ResponseEntity.ok(users);
+    }
+    
+    // GET user by ID
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;User&gt; getUserById(@PathVariable Long id) {
+        return userRepository.findById(id)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+    }
+    
+    // GET with query parameters
+    @GetMapping("/search")
+    public ResponseEntity&lt;List&lt;User&gt;&gt; searchUsers(
+            @RequestParam(required = false) String name) {
+        if (name != null) {
+            return ResponseEntity.ok(
+                userRepository.findByNameContaining(name));
+        }
+        return ResponseEntity.ok(userRepository.findAll());
+    }
+}</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">POST - Tạo mới
+                    </h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>@PostMapping
+public ResponseEntity&lt;User&gt; createUser(@RequestBody User user) {
+    // Validation
+    if (user.getName() == null || user.getEmail() == null) {
+        return ResponseEntity.badRequest().build();
+    }
+    
+    User savedUser = userRepository.save(user);
+    return ResponseEntity
+        .status(HttpStatus.CREATED)
+        .body(savedUser);
+}</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">PUT - Cập nhật
+                    </h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>@PutMapping("/{id}")
+public ResponseEntity&lt;User&gt; updateUser(
+        @PathVariable Long id, 
+        @RequestBody User userDetails) {
+    
+    return userRepository.findById(id)
+        .map(user -&gt; {
+            user.setName(userDetails.getName());
+            user.setEmail(userDetails.getEmail());
+            user.setPhone(userDetails.getPhone());
+            User updated = userRepository.save(user);
+            return ResponseEntity.ok(updated);
+        })
+        .orElse(ResponseEntity.notFound().build());
+}</code></pre>
+
+                    <h3 style="color: var(--text-primary); font-size: 1.5rem; margin: 1.5rem 0 1rem;">DELETE - Xóa</h3>
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>@DeleteMapping("/{id}")
+public ResponseEntity&lt;Void&gt; deleteUser(@PathVariable Long id) {
+    return userRepository.findById(id)
+        .map(user -&gt; {
+            userRepository.delete(user);
+            return ResponseEntity.noContent().&lt;Void&gt;build();
+        })
+        .orElse(ResponseEntity.notFound().build());
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Exception Handling</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Xử lý lỗi thống nhất với @ControllerAdvice:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>@ControllerAdvice
+public class GlobalExceptionHandler {
+    
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleNotFound(
+            ResourceNotFoundException ex) {
+        ErrorResponse error = new ErrorResponse(
+            HttpStatus.NOT_FOUND.value(),
+            ex.getMessage(),
+            System.currentTimeMillis()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+    
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleGeneral(Exception ex) {
+        ErrorResponse error = new ErrorResponse(
+            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+            "Internal server error",
+            System.currentTimeMillis()
+        );
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(error);
+    }
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Validation</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Sử dụng Bean Validation để validate input:
+                    </p>
+
+                    <pre style="padding: 1.5rem; border-radius: 8px; overflow-x: auto; margin-bottom: 1.5rem;"><code>public class User {
+    @NotNull(message = "Name is required")
+    @Size(min = 3, max = 50)
+    private String name;
+    
+    @NotNull(message = "Email is required")
+    @Email(message = "Email must be valid")
+    private String email;
+    
+    @Pattern(regexp = "^[0-9]{10}$", message = "Phone must be 10 digits")
+    private String phone;
+}
+
+// Controller
+@PostMapping
+public ResponseEntity&lt;User&gt; createUser(@Valid @RequestBody User user) {
+    User savedUser = userRepository.save(user);
+    return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
+}</code></pre>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        HTTP Status Codes</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Sử dụng status codes đúng chuẩn:
+                    </p>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li><strong>200 OK:</strong> Request thành công</li>
+                        <li><strong>201 Created:</strong> Resource được tạo thành công</li>
+                        <li><strong>204 No Content:</strong> Thành công nhưng không có data trả về</li>
+                        <li><strong>400 Bad Request:</strong> Request không hợp lệ</li>
+                        <li><strong>404 Not Found:</strong> Resource không tồn tại</li>
+                        <li><strong>500 Internal Server Error:</strong> Lỗi server</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Best Practices</h2>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 2rem;">
+                        <li>Sử dụng nouns trong URL, không dùng verbs (✅ /users ❌ /getUsers)</li>
+                        <li>Versioning API (/api/v1/users)</li>
+                        <li>Pagination cho list resources</li>
+                        <li>Filtering, sorting với query parameters</li>
+                        <li>Security với Spring Security và JWT</li>
+                        <li>Documentation với Swagger/OpenAPI</li>
+                        <li>CORS configuration cho cross-origin requests</li>
+                    </ul>
+
+                    <h2
+                        style="color: var(--text-primary); font-size: 1.75rem; margin: 2rem 0 1rem; font-family: var(--font-display);">
+                        Kết luận</h2>
+                    <p style="margin-bottom: 1.5rem;">
+                        Spring Boot cung cấp framework mạnh mẽ để xây dựng RESTful APIs. Với các annotation như
+                        @RestController, @GetMapping, @PostMapping cùng với JPA Repository, việc develop APIs trở nên
+                        đơn giản và nhanh chóng hơn rất nhiều.
+                    </p>
+                </div>
+
+                <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                    <a href="../index.html"
+                        style="color: var(--primary-color); text-decoration: none; font-weight: 600;">← Quay lại trang
+                        chủ</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">Tien Phat's blog</h3>
+                    <p class="footer-text">Chia sẻ những câu chuyện và kinh nghiệm cuộc sống</p>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Liên kết</h4>
+                    <ul class="footer-links">
+                        <li><a href="../index.html">Trang chủ</a></li>
+                        <li><a href="../about.html">Về tôi</a></li>
+                        <li><a href="../contact.html">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Những cách liên hệ khác</h4>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Email:
+                        dtphat414@gmail.com</p>
+                    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1rem;">- Discord: ayrkira
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Tien Phat's blog.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+</body>
+
+</html>
